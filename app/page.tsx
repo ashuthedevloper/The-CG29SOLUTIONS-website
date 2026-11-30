@@ -39,9 +39,9 @@ const viewportSettings = {
 
 const headlines = [
   "MAKE AN IMPACT.",
-  "GROW SMARTER.",
-  "STAND OUT.",
-  "SCALE FASTER.",
+  "BREAK THE ORDINARY.",
+  "THINK BIGGER.",
+  "Reach Higher.",
 ];
 
 const services = [
@@ -210,7 +210,7 @@ export default function Home() {
       },
     }}
   >
-    YOUR NEXT
+  READY TO
   </motion.span>
 
   <motion.span
@@ -224,7 +224,7 @@ export default function Home() {
       },
     }}
   >
-    BIG MOVE.
+    RISE ABOVE?
   </motion.span>
 
   <motion.span
