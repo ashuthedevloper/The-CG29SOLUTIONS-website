@@ -1988,3 +1988,9 @@ button:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+@media (max-width: 760px) {
+  .scratch-panel {
+    height: 180px;
+    min-height: 180px;
+  }
+}
