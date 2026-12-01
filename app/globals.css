@@ -1899,11 +1899,11 @@ button:focus-visible {
     line-height: 1.75;
   }
 
-  .scratch-panel {
-    height: 245px;
-    min-height: 245px;
-    border-radius: 10px;
-  }
+ .scratch-panel {
+  height: 150px !important;
+  min-height: 150px !important;
+  border-radius: 10px;
+}
 
   .scratch-instructions {
     gap: 8px;
