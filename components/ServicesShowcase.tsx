@@ -226,7 +226,7 @@ export default function ServicesShowcase() {
         if (pixels[i] < 32) clear++;
       }
 
-      if (total > 0 && clear / total >= 0.28) reveal();
+     if (total > 0 && clear / total >= 0.08) reveal();
     } catch {
       // Scratching remains available if pixel inspection is unavailable.
     }
