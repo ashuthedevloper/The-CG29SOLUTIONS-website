@@ -815,13 +815,13 @@ export default function AboutPage() {
           animation: revealUp 1s ease both;
         }
 
-        .founder-flames {
-          position: absolute;
-          z-index: 1;
-          inset: -100px -50px -30px;
-          overflow: hidden;
-          pointer-events: none;
-        }
+       .founder-flames {
+  position: absolute;
+  z-index: 1;
+  inset: -100px -50px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 
         .founder-flames span {
           position: absolute;
@@ -869,19 +869,19 @@ export default function AboutPage() {
         }
 
        /* MOBILE FOUNDER AVATAR ADJUSTMENT */
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .founder-portrait {
     position: relative;
     z-index: 2;
-    width: 140%;
-    height: 155%;
+    width: 155%;
+    height: 165%;
     max-width: none;
-    display: block;
     object-fit: contain;
     object-position: center bottom;
-    transform: translateY(25px) scale(1.05);
+    transform: translateY(35px) scale(1.3);
     transform-origin: center bottom;
   }
+}
 }
         /* FOUNDER VOICE */
 
