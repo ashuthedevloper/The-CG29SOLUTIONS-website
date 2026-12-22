@@ -1564,17 +1564,30 @@ export default function AboutPage() {
           }
 
           .founder-visual {
-            order: 1;
-            width: 100%;
-            height: min(115vw, 490px);
-            min-height: 350px;
-            margin-bottom: 35px;
-          }
+  order: 1;
+  position: relative;
+  width: 100%;
+  height: min(100vw, 430px);
+  min-height: 330px;
+  margin-bottom: 55px;
+  overflow: visible;
+}
 
           .founder-portrait {
-            transform: scale(1.4);
-          }
+  position: relative;
+  z-index: 2;
 
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+
+  display: block;
+  object-fit: contain;
+  object-position: center bottom;
+
+  transform: scale(1);
+  transform-origin: center bottom;
+}
           .founder-content {
             order: 2;
             width: 100%;
