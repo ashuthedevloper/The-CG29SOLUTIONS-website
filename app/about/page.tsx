@@ -868,19 +868,21 @@ export default function AboutPage() {
           background: #eeece6;
         }
 
-        .founder-portrait {
-          position: relative;
-          z-index: 2;
-          width: 160%;
-          height: 145%;
-          max-width: none;
-          display: block;
-          object-fit: contain;
-          object-position: center bottom;
-          transform: translateY(30px) scale(1.15);
-          transform-origin: center bottom;
-        }
-
+       /* MOBILE FOUNDER AVATAR ADJUSTMENT */
+@media (max-width: 768px) {
+  .founder-portrait {
+    position: relative;
+    z-index: 2;
+    width: 140%;
+    height: 155%;
+    max-width: none;
+    display: block;
+    object-fit: contain;
+    object-position: center bottom;
+    transform: translateY(25px) scale(1.05);
+    transform-origin: center bottom;
+  }
+}
         /* FOUNDER VOICE */
 
         .founder-speaker {
