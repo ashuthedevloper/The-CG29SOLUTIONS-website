@@ -1,798 +1,457 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
-
 const WHATSAPP_NUMBER = "918435284659";
 
 const services = [
   {
-    title: "Website Design",
-    description: "Distinctive websites that turn attention into action.",
-    tag: "DESIGN / DEVELOPMENT",
-    bg: "#191919",
-    fg: "#fffaf1",
-    accent: "#d8ff64",
-    symbol: "↗",
+    number: "01",
+    title: "Website Development",
+    category: "DESIGN · DEVELOPMENT",
+    description:
+      "High-performing websites with a clear identity, responsive layouts and purposeful user journeys.",
+    image:
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1100&q=85",
+    imageAlt: "Modern website analytics displayed on a desktop screen",
+    price: "₹3,499/-",
+    priceNote: "STARTING FROM",
   },
   {
-    title: "Social Media",
-    description: "Content and strategy that make your brand memorable.",
-    tag: "CONTENT / GROWTH",
-    bg: "#e53935",
-    fg: "#ffffff",
-    accent: "#ffd2a7",
-    symbol: "✳",
+    number: "02",
+    title: "Social Media Management",
+    category: "STRATEGY · CONTENT",
+    description:
+      "A consistent social presence built through thoughtful content, creative direction and community care.",
+    image:
+      "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1100&q=85",
+    imageAlt: "Creative social media content displayed on a phone",
+    price: "₹8,000/-",
+    priceNote: "STARTING FROM",
   },
   {
-    title: "Meta Ads",
-    description: "Focused campaigns built around business goals.",
-    tag: "REACH / CONVERSION",
-    bg: "#ffda57",
-    fg: "#211b12",
-    accent: "#c8322b",
-    symbol: "↗",
-  },
-  {
+    number: "03",
     title: "Video Editing",
-    description: "Visual stories that capture attention and keep people watching.",
-    tag: "REELS / VIDEO",
-    bg: "#b9e6a2",
-    fg: "#173520",
-    accent: "#b9382e",
-    symbol: "▶",
+    category: "REELS · BRAND FILMS",
+    description:
+      "Scroll-stopping reels and polished brand videos, edited to tell your story with clarity and energy.",
+    image:
+      "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1100&q=85",
+    imageAlt: "Professional video editing workstation",
+    price: "₹499/-",
+    priceNote: "STARTING FROM",
   },
   {
-    title: "AI Automation",
-    description: "Automate repetitive work and make room for growth.",
-    tag: "SYSTEMS / AI",
-    bg: "#132d54",
-    fg: "#ffffff",
-    accent: "#91d9ff",
-    symbol: "⌘",
+    number: "04",
+    title: "Meta Ads",
+    category: "REACH · LEAD GENERATION",
+    description:
+      "Creative-led Facebook and Instagram campaigns designed to reach relevant audiences and generate enquiries.",
+    image:
+      "https://images.unsplash.com/photo-1557838923-2985c318be48?auto=format&fit=crop&w=1100&q=85",
+    imageAlt: "Marketing team planning a digital advertising campaign",
+    price: "₹2,499 + ₹4,000",
+    priceNote: "MANAGEMENT FEE + AD BUDGET",
   },
   {
-    title: "Script Writing",
-    description: "Powerful hooks, clear stories and better video concepts.",
-    tag: "HOOK / STORY",
-    bg: "#efc6a2",
-    fg: "#302017",
-    accent: "#9c422b",
-    symbol: "✎",
+    number: "05",
+    title: "Business Automation",
+    category: "SYSTEMS · WORKFLOWS",
+    description:
+      "Smarter workflows that connect your tools, reduce repetitive tasks and give your team time back.",
+    image:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1100&q=85",
+    imageAlt: "Technology circuit board representing business automation",
+    price: "₹15,000/-",
+    priceNote: "STARTING FROM",
   },
 ];
 
+function enquiryLink(serviceTitle: string) {
+  const message = `Hi CG29Solutions! I'm interested in ${serviceTitle}. Please share the details and next steps.`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export default function ServicesShowcase() {
-  const areaRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const drawingRef = useRef(false);
-  const previousPointRef = useRef<{ x: number; y: number } | null>(null);
-  const revealedRef = useRef(false);
-  const revealTimerRef = useRef<number | null>(null);
-  const pixelsClearedRef = useRef(0);
-
-  const [revealed, setRevealed] = useState(false);
-  const [showBoom, setShowBoom] = useState(false);
-
-  const paintCover = useCallback(() => {
-    const canvas = canvasRef.current;
-    const area = areaRef.current;
-
-    if (!canvas || !area || revealedRef.current) return;
-
-    const rect = area.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = Math.round(rect.width * ratio);
-    canvas.height = Math.round(rect.height * ratio);
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, rect.width, rect.height);
-
-    ctx.fillStyle = "#e53935";
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    const glow = ctx.createRadialGradient(
-      rect.width * 0.2,
-      rect.height * 0.12,
-      0,
-      rect.width * 0.2,
-      rect.height * 0.12,
-      Math.max(rect.width, rect.height)
-    );
-
-    glow.addColorStop(0, "rgba(255,255,255,0.28)");
-    glow.addColorStop(0.5, "rgba(255,255,255,0.04)");
-    glow.addColorStop(1, "rgba(70,0,0,0.18)");
-
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    ctx.save();
-    ctx.translate(rect.width / 2, rect.height / 2);
-    ctx.rotate(-0.3);
-
-    const shine = ctx.createLinearGradient(-rect.width, 0, rect.width, 0);
-    shine.addColorStop(0, "rgba(255,255,255,0)");
-    shine.addColorStop(0.43, "rgba(255,255,255,0)");
-    shine.addColorStop(0.5, "rgba(255,255,255,0.25)");
-    shine.addColorStop(0.57, "rgba(255,255,255,0)");
-    shine.addColorStop(1, "rgba(255,255,255,0)");
-
-    ctx.fillStyle = shine;
-    ctx.fillRect(-rect.width, -rect.height, rect.width * 2, rect.height * 2);
-    ctx.restore();
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(70,0,0,0.25)";
-    ctx.shadowBlur = 18;
-    ctx.font = `800 ${Math.min(48, Math.max(27, rect.width * 0.075))}px Arial`;
-    ctx.fillText("SERVICES", rect.width / 2, rect.height / 2 - 13);
-
-    ctx.shadowBlur = 0;
-    ctx.font = `700 ${Math.min(13, Math.max(10, rect.width * 0.024))}px Arial`;
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.fillText("SCRATCH TO REVEAL", rect.width / 2, rect.height / 2 + 25);
-  }, []);
-
-  const reveal = useCallback(() => {
-    if (revealedRef.current) return;
-
-    revealedRef.current = true;
-    drawingRef.current = false;
-    previousPointRef.current = null;
-
-    setShowBoom(true);
-
-    revealTimerRef.current = window.setTimeout(() => {
-      setRevealed(true);
-    }, 420);
-  }, []);
-
-  useEffect(() => {
-    paintCover();
-
-    const observer = new ResizeObserver(() => {
-      if (!revealedRef.current) paintCover();
-    });
-
-    if (areaRef.current) observer.observe(areaRef.current);
-
-    return () => {
-      observer.disconnect();
-
-      if (revealTimerRef.current !== null) {
-        window.clearTimeout(revealTimerRef.current);
-      }
-    };
-  }, [paintCover]);
-
-  const scratch = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas || revealedRef.current) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const point = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    };
-
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(42, Math.min(64, rect.width * 0.12));
-
-    if (previousPointRef.current) {
-      ctx.beginPath();
-      ctx.moveTo(previousPointRef.current.x, previousPointRef.current.y);
-      ctx.lineTo(point.x, point.y);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(point.x, point.y, ctx.lineWidth / 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-    previousPointRef.current = point;
-
-    // Check transparent pixels periodically instead of on every pointer move.
-    pixelsClearedRef.current++;
-
-    if (pixelsClearedRef.current % 5 !== 0) return;
-
-    try {
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const stride = 4 * 40;
-      let clear = 0;
-      let total = 0;
-
-      for (let i = 3; i < pixels.length; i += stride) {
-        total++;
-        if (pixels[i] < 32) clear++;
-      }
-
-     if (total > 0 && clear / total >= 0.08) reveal();
-    } catch {
-      // Scratching remains available if pixel inspection is unavailable.
-    }
-  };
-
-  const reset = () => {
-    if (revealTimerRef.current !== null) {
-      window.clearTimeout(revealTimerRef.current);
-      revealTimerRef.current = null;
-    }
-
-    revealedRef.current = false;
-    drawingRef.current = false;
-    previousPointRef.current = null;
-    pixelsClearedRef.current = 0;
-
-    setShowBoom(false);
-    setRevealed(false);
-
-    requestAnimationFrame(() => paintCover());
-  };
-
   return (
-    <section className="services-section">
-      <div className="services-inner">
-        <header className="services-heading">
-          <span className="services-eyebrow">CG29SOLUTIONS / WHAT WE DO</span>
-          <h2>
-            Services<span className="red-dot">.</span>
+    <section className="cg-services" aria-labelledby="cg-services-title">
+      <div className="cg-services__inner">
+        <div className="cg-services__proof">
+          <div className="cg-services__proof-intro">
+            <span className="cg-services__eyebrow">CG29SOLUTIONS / WHAT WE DO</span>
+            <p>Creative thinking. Practical digital solutions.</p>
+          </div>
+          <div className="cg-services__stat">
+            <strong>20<span>+</span></strong>
+            <small>Clients trusted us</small>
+          </div>
+          <div className="cg-services__stat">
+            <strong>10<span>+</span></strong>
+            <small>Projects delivered</small>
+          </div>
+        </div>
+
+        <header className="cg-services__header">
+          <h2 id="cg-services-title">
+            <span className="cg-services__heading-our">OUR</span>{" "}
+            <span className="cg-services__heading-services">SERVICES</span>
           </h2>
-          <p>
-            Creative thinking, smart technology and ideas built to move your
-            business forward.
-          </p>
         </header>
 
-        <div className="scratch-area" ref={areaRef}>
-          <div className="services-grid">
-            {services.map((service, index) => {
-              const message = `Hi CG29Solutions! 👋 I'm interested in your ${service.title} service. Could you please share the details, pricing and next steps?`;
+        <div className="cg-services__grid">
+          {services.map((service) => (
+            <a
+              className="cg-service-card"
+              href={enquiryLink(service.title)}
+              target="_blank"
+              rel="noopener noreferrer"
+              key={service.number}
+              aria-label={`Enquire about ${service.title} on WhatsApp`}
+            >
+              <div className="cg-service-card__image-wrap">
+                <img
+                  className="cg-service-card__image"
+                  src={service.image}
+                  alt={service.imageAlt}
+                  loading="lazy"
+                />
+                <span className="cg-service-card__arrow" aria-hidden="true">↗</span>
+              </div>
+              <div className="cg-service-card__content">
+                <span className="cg-service-card__category">{service.category}</span>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <div className="cg-service-card__pricing" aria-label={`Price ${service.price}`}>
+                  <span className="cg-service-card__price-label">{service.priceNote}</span>
+                  <strong className="cg-service-card__price">{service.price}</strong>
+                </div>
+                <span className="cg-service-card__link">
+                  Explore service <span aria-hidden="true">↗</span>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
 
-              const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                message
-              )}`;
-
-              return (
-                <a
-                  key={service.title}
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Enquire about ${service.title} on WhatsApp`}
-                  className={`service-card card-${index + 1}`}
-                  style={
-                    {
-                      backgroundColor: service.bg,
-                      color: service.fg,
-                      "--accent": service.accent,
-                      "--index": index,
-                    } as React.CSSProperties
-                  }
-                  tabIndex={revealed ? 0 : -1}
-                  aria-hidden={!revealed}
-                >
-                  <div className="card-top">
-                    <span className="card-tag">{service.tag}</span>
-                    <span className="card-symbol">{service.symbol}</span>
-                  </div>
-
-                  <div className="card-content">
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                  </div>
-
-                  <div className="card-footer">
-                    <span>ENQUIRE ON WHATSAPP</span>
-                    <span className="card-arrow">↗</span>
-                  </div>
-                </a>
-              );
-            })}
+        <div className="cg-services__bottom">
+          <div>
+            <span className="cg-services__eyebrow">HAVE SOMETHING IN MIND?</span>
+            <p>Let&apos;s make your next move count.</p>
           </div>
-
-          {!revealed && (
-            <canvas
-              ref={canvasRef}
-              className="scratch-canvas"
-              aria-label="Scratch the red surface to reveal services"
-              onPointerDown={(event) => {
-                drawingRef.current = true;
-                previousPointRef.current = null;
-                pixelsClearedRef.current = 0;
-
-                try {
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                } catch {
-                  // Continue without pointer capture if unsupported.
-                }
-
-                scratch(event);
-              }}
-              onPointerMove={(event) => {
-                if (drawingRef.current) scratch(event);
-              }}
-              onPointerUp={() => {
-                drawingRef.current = false;
-                previousPointRef.current = null;
-              }}
-              onPointerCancel={() => {
-                drawingRef.current = false;
-                previousPointRef.current = null;
-              }}
-              onLostPointerCapture={() => {
-                drawingRef.current = false;
-                previousPointRef.current = null;
-              }}
-            />
-          )}
-
-          {showBoom && (
-            <div className="boom-overlay" aria-hidden="true">
-              <span>BOOM!</span>
-              {Array.from({ length: 18 }, (_, i) => (
-                <i key={i} className={`confetti confetti-${(i % 10) + 1}`} />
-              ))}
-            </div>
-          )}
-
-          {revealed && (
-            <button className="reset-button" type="button" onClick={reset}>
-              Replay effect ↺
-            </button>
-          )}
+          <a
+            className="cg-services__cta"
+            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              "Hi CG29Solutions! I'd like to discuss a project for my business."
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Discuss a project <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
 
       <style jsx>{`
-        .services-section {
-          box-sizing: border-box;
+        .cg-services {
           width: 100%;
-          padding: clamp(48px, 8vw, 104px) 20px;
+          box-sizing: border-box;
+          padding: clamp(48px, 7vw, 92px) 22px;
+          overflow: hidden;
           background: #f5f1e9;
           color: #1b1a17;
-          overflow: hidden;
         }
-
-        .services-inner {
+        .cg-services__inner {
           width: 100%;
           max-width: 1180px;
-          min-width: 0;
           margin: 0 auto;
         }
-
-        .services-heading {
-          margin: 0 0 34px;
-        }
-
-        .services-eyebrow {
+        .cg-services__eyebrow {
           display: block;
-          margin-bottom: 15px;
-          color: #a33b30;
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.15em;
-        }
-
-        .services-heading h2 {
-          margin: 0;
-          font-size: clamp(54px, 9vw, 108px);
-          font-weight: 850;
-          line-height: 0.94;
-          letter-spacing: -0.075em;
-        }
-
-        .red-dot {
           color: #e53935;
+          font-size: 10px;
+          font-weight: 850;
+          letter-spacing: .17em;
+          line-height: 1.5;
         }
-
-        .services-heading p {
-          max-width: 490px;
-          margin: 20px 0 0;
-          color: #686158;
-          font-size: 15px;
-          line-height: 1.7;
-        }
-
-        .scratch-area {
-          position: relative;
-          isolation: isolate;
-          width: 100%;
-          min-width: 0;
-          box-sizing: border-box;
-          border: 1px solid rgba(30, 25, 18, 0.1);
-          border-radius: 9px;
-          overflow: hidden;
-          background: #e8e0d4;
-        }
-
-        .services-grid {
+        .cg-services__proof {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 20px;
-          box-sizing: border-box;
-          width: 100%;
-          padding: 24px;
-          perspective: 1200px;
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          align-items: center;
+          gap: clamp(22px, 5vw, 76px);
+          padding-bottom: 25px;
+          border-bottom: 1px solid rgba(27, 26, 23, .2);
+          margin-bottom: clamp(42px, 6vw, 72px);
         }
-
-        .service-card {
-          position: relative;
+        .cg-services__proof-intro p {
+          margin: 7px 0 0;
+          color: #686158;
+          font-size: 13px;
+        }
+        .cg-services__stat {
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
-          box-sizing: border-box;
+          gap: 5px;
+          min-width: 118px;
+        }
+        .cg-services__stat strong {
+          font-size: clamp(34px, 4vw, 48px);
+          font-weight: 850;
+          letter-spacing: -.075em;
+          line-height: .95;
+        }
+        .cg-services__stat strong span { color: #e53935; }
+        .cg-services__stat small {
+          color: #686158;
+          font-size: 11px;
+          font-weight: 700;
+        }
+        .cg-services__header {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 0 34px;
+          text-align: center;
+        }
+        .cg-services__header h2 {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0 .22em;
+          margin: 0;
+          font-size: clamp(34px, 5vw, 62px);
+          font-weight: 900;
+          letter-spacing: -.065em;
+          line-height: 1;
+        }
+        .cg-services__heading-our { color: #1b1a17; }
+        .cg-services__heading-services { color: #e53935; }
+        .cg-services__grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+        }
+        .cg-service-card {
+          display: flex;
           min-width: 0;
-          min-height: 280px;
-          padding: 21px;
-          border-radius: 5px;
+          flex-direction: column;
           overflow: hidden;
+          border: 1px solid rgba(27, 26, 23, .1);
+          background: #fbf9f4;
           color: inherit;
           text-decoration: none;
-          box-shadow:
-            0 3px 0 rgba(25, 20, 14, 0.12),
-            0 14px 22px rgba(25, 20, 14, 0.13),
-            0 30px 50px rgba(25, 20, 14, 0.07);
-          opacity: ${revealed ? 1 : 0};
-          animation: ${revealed
-            ? "cardEnter 680ms cubic-bezier(.16,1,.3,1) both"
-            : "none"};
-          animation-delay: calc(var(--index) * 75ms);
-          transform-style: preserve-3d;
-          transition:
-            box-shadow 280ms ease,
-            filter 280ms ease,
-            transform 280ms ease;
-          -webkit-tap-highlight-color: transparent;
+          transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
         }
-
-        .service-card::before {
+        .cg-service-card:hover {
+          transform: translateY(-5px);
+          border-color: rgba(163, 59, 48, .35);
+          box-shadow: 0 18px 42px rgba(40, 31, 22, .11);
+        }
+        .cg-service-card__image-wrap {
+          position: relative;
+          height: clamp(150px, 17vw, 205px);
+          overflow: hidden;
+          background: #ded8ce;
+        }
+        .cg-service-card__image {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 500ms ease;
+        }
+        .cg-service-card:hover .cg-service-card__image { transform: scale(1.045); }
+        .cg-service-card__arrow {
           position: absolute;
-          content: "";
-          inset: 0;
-          pointer-events: none;
-          background: linear-gradient(
-            135deg,
-            rgba(255, 255, 255, 0.2),
-            transparent 38%,
-            transparent 72%,
-            rgba(0, 0, 0, 0.08)
-          );
+          right: 13px;
+          bottom: 13px;
+          display: grid;
+          width: 36px;
+          height: 36px;
+          place-items: center;
+          border-radius: 50%;
+          background: #e53935;
+          color: white;
+          font-size: 20px;
+          transition: transform 220ms ease;
         }
-
-        .service-card::after {
-          position: absolute;
-          content: "";
-          pointer-events: none;
-          width: 70%;
-          height: 160%;
-          top: -30%;
-          left: -110%;
-          transform: rotate(18deg);
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.17),
-            transparent
-          );
-          transition: left 550ms ease;
+        .cg-service-card:hover .cg-service-card__arrow { transform: rotate(45deg); }
+        .cg-service-card__content {
+          display: flex;
+          flex: 1;
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 19px 19px 20px;
         }
-
-        .service-card:hover {
-          box-shadow:
-            0 5px 0 rgba(25, 20, 14, 0.12),
-            0 22px 34px rgba(25, 20, 14, 0.18),
-            0 38px 58px rgba(25, 20, 14, 0.1);
-          filter: saturate(1.06);
-          transform: translateY(-3px);
+        .cg-service-card__category {
+          color: #e53935;
+          font-size: 9px;
+          font-weight: 850;
+          letter-spacing: .13em;
         }
-
-        .service-card:hover::after {
-          left: 130%;
+        .cg-service-card h3 {
+          margin: 9px 0 7px;
+          font-size: clamp(19px, 2vw, 24px);
+          font-weight: 850;
+          letter-spacing: -.045em;
+          line-height: 1.12;
         }
+        .cg-service-card p {
+          margin: 0;
+          color: #686158;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+        
+.cg-service-card__pricing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 19px;
+  padding: 15px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 57, 53, .38);
+  border-radius: 10px;
+  background: linear-gradient(
+    115deg,
+    rgba(229, 57, 53, .10),
+    rgba(229, 57, 53, .025)
+  );
+  box-shadow:
+    0 0 12px rgba(229, 57, 53, .08),
+    inset 0 0 12px rgba(229, 57, 53, .035);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
 
-        .service-card:focus-visible {
-          outline: 3px solid #191919;
+.cg-service-card:hover .cg-service-card__pricing {
+  border-color: rgba(229, 57, 53, .8);
+  box-shadow:
+    0 0 15px rgba(229, 57, 53, .22),
+    0 0 30px rgba(229, 57, 53, .12),
+    inset 0 0 15px rgba(229, 57, 53, .06);
+}
+
+
+.cg-service-card__pricing {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  padding: 16px;
+  overflow: hidden;
+  border: 2px solid #e53935;
+  border-radius: 10px;
+  background: #fff0ed;
+  box-shadow: 0 0 12px rgba(229,57,53,.3);
+}
+
+.cg-service-card__price-label {
+  display: block;
+  color: #1b1a17;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .16em;
+}
+
+.cg-service-card__price {
+  display: block;
+  margin-top: 7px;
+  color: #e53935;
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 950;
+  letter-spacing: -.05em;
+  line-height: 1.25;
+  animation: cgPriceFlash 1s ease-in-out infinite;
+}
+
+.cg-service-card:hover .cg-service-card__price {
+  animation-duration: .5s;
+}
+
+@keyframes cgPriceFlash {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 5px #e53935, 0 0 15px rgba(229,57,53,.7);
+  }
+  50% {
+    opacity: .65;
+    text-shadow: 0 0 12px #e53935, 0 0 28px rgba(229,57,53,.9);
+  }
+}
+
+        .cg-service-card__link {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          margin-top: 17px;
+          color: #1b1a17;
+          font-size: 11px;
+          font-weight: 800;
+        }
+        .cg-service-card__link span { color: #e53935; font-size: 16px; }
+        .cg-services__bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-top: 30px;
+          padding-top: 24px;
+          border-top: 1px solid rgba(27, 26, 23, .2);
+        }
+        .cg-services__bottom p {
+          margin: 6px 0 0;
+          font-size: 19px;
+          font-weight: 800;
+          letter-spacing: -.035em;
+        }
+        .cg-services__cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 25px;
+          padding: 14px 18px;
+          background: #1b1a17;
+          color: #fffaf1;
+          font-size: 12px;
+          font-weight: 800;
+          text-decoration: none;
+          transition: background 200ms ease;
+        }
+        .cg-services__cta span { color: #ef5148; font-size: 18px; }
+        .cg-services__cta:hover { background: #e53935; }
+        .cg-services__cta:focus-visible,
+        .cg-service-card:focus-visible {
+          outline: 2px solid #e53935;
           outline-offset: 4px;
         }
-
-        .card-top {
-          position: relative;
-          z-index: 1;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
+        @media (max-width: 850px) {
+          .cg-services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .cg-services__header { align-items: flex-start; flex-direction: column; gap: 15px; }
+          .cg-services__header > p { max-width: 520px; }
         }
-
-        .card-tag {
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.12em;
-        }
-
-        .card-symbol {
-          display: grid;
-          place-items: center;
-          flex: 0 0 40px;
-          width: 40px;
-          height: 40px;
-          box-sizing: border-box;
-          border: 1px solid currentColor;
-          border-radius: 50%;
-          color: var(--accent);
-          font-size: 21px;
-        }
-
-        .card-content {
-          position: relative;
-          z-index: 1;
-          min-width: 0;
-          margin: 28px 0;
-        }
-
-        .card-content h3 {
-          margin: 0;
-          font-size: clamp(23px, 2.2vw, 31px);
-          font-weight: 800;
-          line-height: 1.08;
-          letter-spacing: -0.055em;
-          overflow-wrap: anywhere;
-        }
-
-        .card-content p {
-          max-width: 280px;
-          margin: 12px 0 0;
-          font-size: 13px;
-          line-height: 1.65;
-          opacity: 0.84;
-          overflow-wrap: anywhere;
-        }
-
-        .card-footer {
-          position: relative;
-          z-index: 1;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          padding-top: 15px;
-          border-top: 1px solid currentColor;
-          opacity: 0.85;
-        }
-
-        .card-footer span:first-child {
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.1em;
-        }
-
-        .card-arrow {
-          color: var(--accent);
-          font-size: 22px;
-        }
-
-        .scratch-canvas {
-          position: absolute;
-          inset: 0;
-          z-index: 5;
-          display: block;
-          max-width: 100%;
-          touch-action: none;
-          user-select: none;
-          -webkit-user-select: none;
-          cursor: crosshair;
-          border-radius: inherit;
-        }
-
-        .boom-overlay {
-          position: absolute;
-          z-index: 8;
-          inset: 0;
-          display: grid;
-          place-items: center;
-          overflow: hidden;
-          pointer-events: none;
-          background: rgba(255, 255, 255, 0.12);
-          animation: flashFade 420ms ease-out both;
-        }
-
-        .boom-overlay > span {
-          position: relative;
-          z-index: 2;
-          color: white;
-          font-size: clamp(65px, 13vw, 150px);
-          font-weight: 950;
-          line-height: 1;
-          letter-spacing: -0.09em;
-          text-shadow:
-            0 4px 0 #a91e1e,
-            0 9px 0 rgba(100, 0, 0, 0.2),
-            0 18px 36px rgba(70, 0, 0, 0.3);
-          animation: boomPop 420ms cubic-bezier(.15, 1.7, .3, 1) both;
-        }
-
-        .confetti {
-          position: absolute;
-          z-index: 1;
-          top: 46%;
-          left: 50%;
-          width: 10px;
-          height: 17px;
-          border-radius: 2px;
-          animation: confettiBurst 850ms cubic-bezier(.15, .75, .3, 1) both;
-        }
-
-        .confetti-1 { --x: -36vw; --y: -24vh; --r: 210deg; background: #191919; }
-        .confetti-2 { --x: 31vw; --y: -27vh; --r: -150deg; background: #ffda57; }
-        .confetti-3 { --x: -28vw; --y: 18vh; --r: 140deg; background: #b9e6a2; }
-        .confetti-4 { --x: 35vw; --y: 17vh; --r: 270deg; background: #132d54; }
-        .confetti-5 { --x: -12vw; --y: -34vh; --r: -80deg; background: #efc6a2; }
-        .confetti-6 { --x: 14vw; --y: 31vh; --r: 190deg; background: #fffaf1; }
-        .confetti-7 { --x: -41vw; --y: 2vh; --r: 320deg; background: #e53935; }
-        .confetti-8 { --x: 40vw; --y: -3vh; --r: -210deg; background: #b9e6a2; }
-        .confetti-9 { --x: -19vw; --y: 29vh; --r: 80deg; background: #ffda57; }
-        .confetti-10 { --x: 23vw; --y: -19vh; --r: -300deg; background: #191919; }
-
-        @keyframes confettiBurst {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(.2) rotate(0);
-          }
-          12% { opacity: 1; }
-          100% {
-            opacity: 0;
-            transform: translate(
-              calc(-50% + var(--x)),
-              calc(-50% + var(--y))
-            ) scale(1) rotate(var(--r));
-          }
-        }
-
-        .reset-button {
-          position: absolute;
-          z-index: 9;
-          right: 12px;
-          bottom: 12px;
-          padding: 10px 13px;
-          border: 1px solid rgba(25, 23, 20, 0.2);
-          border-radius: 3px;
-          background: #fffdf8;
-          color: #191714;
-          font-size: 12px;
-          font-weight: 700;
-          cursor: pointer;
-        }
-
-        @keyframes cardEnter {
-          0% {
-            opacity: 0;
-            transform: translateY(40px) scale(.82) rotateX(-9deg);
-            filter: blur(6px);
-          }
-          68% {
-            opacity: 1;
-            transform: translateY(-5px) scale(1.025) rotateX(1deg);
-            filter: blur(0);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scale(1) rotateX(0);
-            filter: blur(0);
-          }
-        }
-
-        @keyframes boomPop {
-          0% { opacity: 0; transform: scale(.15) rotate(-12deg); }
-          55% { opacity: 1; transform: scale(1.12) rotate(4deg); }
-          100% { opacity: 0; transform: scale(1.45) rotate(0); }
-        }
-
-        @keyframes flashFade {
-          0% { opacity: 1; }
-          100% { opacity: 0; }
-        }
-
-        @media (max-width: 900px) {
-          .services-grid {
+        @media (max-width: 540px) {
+          .cg-services { padding: 44px 14px; }
+          .cg-services__proof {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-            padding: 16px;
+            gap: 18px 12px;
+            margin-bottom: 42px;
           }
-
-          .service-card {
-            min-height: 255px;
-            padding: 18px;
-          }
-
-          .card-content h3 {
-            font-size: clamp(22px, 3.4vw, 29px);
-          }
+          .cg-services__proof-intro { grid-column: 1 / -1; }
+          .cg-services__stat { min-width: 0; }
+          .cg-services__stat strong { font-size: 39px; }
+          .cg-services__header h2 { font-size: clamp(32px, 9vw, 46px); }
+          .cg-services__grid { grid-template-columns: 1fr; gap: 14px; }
+          .cg-service-card__image-wrap { height: 190px; }
+          .cg-service-card__content { padding: 17px; }
+          .cg-service-card__price { font-size: 23px; }
+          .cg-services__bottom { align-items: flex-start; flex-direction: column; }
         }
-
-        @media (max-width: 520px) {
-          .services-section {
-            padding: 48px 14px;
-          }
-
-          .services-heading {
-            margin-bottom: 25px;
-          }
-
-          .services-heading h2 {
-            font-size: clamp(48px, 14vw, 68px);
-            line-height: 0.98;
-          }
-
-          .services-heading p {
-            margin-top: 15px;
-            font-size: 14px;
-            line-height: 1.6;
-          }
-
-          .services-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 14px;
-            padding: 12px;
-          }
-
-          .service-card {
-            width: 100%;
-            min-width: 0;
-            min-height: 225px;
-            padding: 19px;
-          }
-
-          .card-content {
-            margin: 23px 0;
-          }
-
-          .card-content h3 {
-            font-size: 28px;
-          }
-
-          .card-symbol {
-            flex-basis: 36px;
-            width: 36px;
-            height: 36px;
-          }
-
-          .boom-overlay > span {
-            font-size: clamp(64px, 17vw, 100px);
-          }
-
-          .confetti {
-            width: 7px;
-            height: 13px;
-          }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-          .service-card,
-          .boom-overlay,
-          .boom-overlay > span,
-          .confetti {
-            animation-duration: 1ms !important;
-            transition-duration: 1ms !important;
+          .cg-service-card, .cg-service-card__image, .cg-service-card__arrow, .cg-services__cta {
+            transition: none !important;
+          }
+          .cg-service-card__price {
+            animation: none !important;
           }
         }
       `}</style>

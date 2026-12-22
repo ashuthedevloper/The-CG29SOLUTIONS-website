@@ -6,8 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/"],
     },
-    sitemap: "https://cg29solutions.com/sitemap.xml",
+
+    sitemap:
+      "https://cg29solutions1.vercel.app/sitemap.xml",
   };
 }

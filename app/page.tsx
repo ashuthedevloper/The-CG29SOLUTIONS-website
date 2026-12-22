@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import ServicesShowcase from "@/components/ServicesShowcase";
 
 const reveal = {
@@ -30,11 +30,6 @@ const stagger = {
       delayChildren: 0.08,
     },
   },
-};
-
-const viewportSettings = {
-  once: true,
-  amount: 0.18,
 };
 
 const headlines = [
@@ -65,18 +60,20 @@ const projects = [
     label: "RASHI DENTAL",
     title: "Your smile.\nOur priority.",
     accent: "#456d54",
+    image: "/images/work/rashi-dental.jpg", // Replace with your project image.
   },
   {
-    name: "XentHome",
+    name: "Infinite Salon",
     category: "BUSINESS",
-    url: "https://xenthome.netlify.app/",
-    domain: "xenthome.netlify.app",
+    url: "https://infinitisalon.in/",
+    domain: "infinitisalon.in",
     number: "02",
     description: "A distinctive digital presence for a growing brand.",
-    visual: "xent",
-    label: "XENTHOME",
+    visual: "infinitisalon",
+    label: "INFINITE SALON",
     title: "Live better.\nLive different.",
     accent: "#ff0000",
+    image: "/images/work/infinitisalon.jpg", // Replace with your project image.
   },
   {
     name: "Dr. Reddy's RootCare",
@@ -89,28 +86,29 @@ const projects = [
     label: "ROOTCARE",
     title: "Care that\nstarts here.",
     accent: "#e1ff00",
+    image: "/images/work/rootcare.jpg", // Replace with your project image.
   },
   {
-    name: "MakeSpace Interior",
+    name: "Shriram Realestates",
     category: "INTERIOR",
-    url: "https://makespaceinterior.com/",
-    domain: "makespaceinterior.com",
+    url: "https://shreeramrealestate.com/",
+    domain: "shreeramrealestate.com",
     number: "04",
     description: "A digital portfolio for considered interiors.",
     visual: "interior",
-    label: "MAKESPACE",
+    label: "SHRIRAM REAL ESTATE",
     title: "Make room\nfor better.",
     accent: "#3555e6",
+    image: "/images/work/ram.jpg", // Replace with your project image.
   },
 ];
 
-const filters = ["ALL", "HEALTHCARE", "BUSINESS", "INTERIOR"];
 
 export default function Home() {
   const [headlineIndex, setHeadlineIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeFilter, setActiveFilter] = useState("ALL");
-  const [hoveredProject, setHoveredProject] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -120,10 +118,39 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const visibleProjects =
-    activeFilter === "ALL"
-      ? projects
-      : projects.filter((project) => project.category === activeFilter);
+  // Reveal key sections as they enter the viewport, without changing their layout.
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+
+    const targets = document.querySelectorAll(
+      ".services-premium-heading, .service-image-tile, .proof-item, .work-heading-centered, .curved-work-stage, .curved-work-controls, .work-footer, .about-inner, .connect-inner, .footer-main, .footer-link-area, .footer-bottom"
+    );
+
+    targets.forEach((element) => element.classList.add("scroll-reveal"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -45px 0px" }
+    );
+
+    targets.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  const moveProject = (direction: number) => {
+    setActiveProject((current) => {
+      if (projects.length <= 1) return 0;
+      return (current + direction + projects.length) % projects.length;
+    });
+  };
 
   return (
     <main className="site-shell" id="home">
@@ -257,7 +284,7 @@ export default function Home() {
     transition={{ duration: 0.2 }}
   >
     <span>Start a project</span>
-    <span className="button-icon" aria-hidden="true">↗</span>
+    <span className="button-icon" aria-hidden="true">➯</span>
   </motion.a>
 
   <motion.a
@@ -275,8 +302,7 @@ export default function Home() {
        
        <motion.div
   className="hero-side"
-  id="services"
-  aria-label="Our services"
+  aria-label="Featured capabilities"
   initial="hidden"
   animate="visible"
   variants={stagger}
@@ -328,173 +354,153 @@ export default function Home() {
         </div>
       </section>
 
-      <ServicesShowcase />
+      <section className="services-section-premium" id="services" aria-labelledby="services-title">
+        <div className="services-premium-inner">
+          <div className="services-premium-heading">
+            <h2 id="services-title"><span>OUR</span> <em>SERVICES</em></h2>
+          </div>
+         <div className="services-premium-grid">
+  {[
+    {
+      title: "Website Development",
+      price: "₹3,499/-",
+      note: "STARTING FROM",
+      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
+    },
+    {
+      title: "Social Media Management",
+      price: "₹8,000/-",
+      note: "STARTING FROM",
+      image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=85",
+    },
+    {
+      title: "Video Editing",
+      price: "₹499/-",
+      note: "STARTING FROM",
+      image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=85",
+    },
+    {
+      title: "Meta Ads",
+      price: "₹2,499 + ₹4,000",
+      note: "MANAGEMENT FEE + AD BUDGET",
+      image: "https://images.unsplash.com/photo-1557838923-2985c318be48?auto=format&fit=crop&w=1200&q=85",
+    },
+    {
+      title: "Business Automation",
+      price: "₹15,000/-",
+      note: "STARTING FROM",
+      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
+    },
+  ].map((service, index) => (
+    <a
+      className={`service-image-tile service-image-tile-${index + 1}`}
+      href={`https://wa.me/918435284659?text=${encodeURIComponent(
+        `Hi CG29Solutions! I am interested in ${service.title}. Please share the details.`
+      )}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      key={service.title}
+    >
+      <img src={service.image} alt="" loading="lazy" />
+      <span className="service-image-shade" />
 
-     
+      <div className="service-tile-content">
+        <h3>{service.title}</h3>
+
+        <div className="service-tile-price">
+          <span>{service.note}</span>
+          <strong>{service.price}</strong>
+        </div>
+      </div>
+
+      <span className="service-image-arrow" aria-hidden="true">↗</span>
+    </a>
+  ))}
+</div>
+        </div>
+      </section>
+
+      <section className="proof-strip" aria-label="CG29Solutions capabilities">
+        <div className="proof-item"><strong>05</strong><span>CORE SERVICES</span></div>
+        <div className="proof-divider" />
+        <div className="proof-item"><strong>04</strong><span>FEATURED PROJECTS</span></div>
+        <div className="proof-divider" />
+        <div className="proof-item"><strong>01</strong><span>FOCUSED CREATIVE TEAM</span></div>
+      </section>
+
       {/* OUR WORK */}
-      <section className="work-section" id="work">
+      <section className="work-section work-carousel-section" id="work">
         <div className="work-inner">
           <div className="work-heading work-heading-centered">
-           
-<h2>OUR <span className="work-outline">WORK</span><span className="work-dot">.</span></h2>
-
-            <div className="work-animated-line">
-              <span />
-            </div>
+            <h2><span className="work-our">OUR</span> <span className="work-word">WORK</span></h2>
+            <div className="work-animated-line" aria-hidden="true"><span /></div>
           </div>
-
-          <div className="work-toolbar">
-            <div className="work-filters" aria-label="Filter projects">
-              {filters.map((filter) => (
-                <button
-                  type="button"
-                  key={filter}
-                  className={`work-filter ${
-                    activeFilter === filter ? "is-active" : ""
-                  }`}
-                  aria-pressed={activeFilter === filter}
-                  onClick={() => setActiveFilter(filter)}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="work-grid">
-            {visibleProjects.map((project) => (
-              <a
-                className={`project-card ${
-                  hoveredProject === project.number ? "project-hovered" : ""
-                }`}
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                key={project.number}
-                onMouseEnter={() => setHoveredProject(project.number)}
-                onMouseLeave={() => setHoveredProject(null)}
-                style={
-                  { "--project-accent": project.accent } as React.CSSProperties
-                }
-                aria-label={`Visit ${project.name} website`}
-              >
-                <div className={`project-visual project-${project.visual}`}>
-                  <div className="project-card-top">
-                    <span>{project.name}</span>
-                    <span className="project-live">
-                      <i /> LIVE WEBSITE ↗
-                    </span>
+          <div className="curved-work-stage" onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0].clientX - touchStartX.current; if (Math.abs(delta) > 35) moveProject(delta < 0 ? 1 : -1); touchStartX.current = null; }}>
+            {projects.map((project, index) => {
+              const offset = index - activeProject;
+              const count = projects.length;
+              const normalized = count > 0 ? ((offset + count + Math.floor(count / 2)) % count) - Math.floor(count / 2) : 0;
+              return (
+                <a key={project.number} className={`curved-project-card ${normalized === 0 ? "is-current" : ""}`} href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} website`} style={{ "--card-offset": normalized, "--card-scale": Math.max(0.64, 1 - Math.abs(normalized) * 0.12), "--card-opacity": Math.max(0.35, 1 - Math.abs(normalized) * 0.2), "--card-blur": `${Math.abs(normalized) * 0.5}px`, "--card-z": 10 - Math.abs(normalized), "--project-accent": project.accent } as React.CSSProperties} onClick={(event) => { if (normalized !== 0) { event.preventDefault(); setActiveProject(index); } }}>
+                  <div className="curved-project-preview">
+                    <div className="curved-project-photo" style={{ backgroundImage: `linear-gradient(180deg, rgba(20,18,16,.02) 25%, rgba(20,18,16,.78) 100%), url("${project.image}")` }} role="img" aria-label={`${project.name} project preview`} />
+                    <span className="curved-project-open" aria-hidden="true">↗</span>
+                    <div className="curved-project-meta"><span>{project.category}</span><h3>{project.name}</h3><p>{project.description}</p><b>VIEW LIVE WEBSITE ↗</b></div>
                   </div>
-
-                  <div className="browser-window">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                      <span>{project.domain}</span>
-                      <span className="browser-arrow">↗</span>
-                    </div>
-
-                    <div className="mock-site">
-                      <div className="mock-nav">
-                        <span className="mock-logo">{project.label}</span>
-                        <span className="mock-menu">MENU&nbsp; +</span>
-                      </div>
-
-                      <div className="mock-hero">
-                        <div className="mock-copy">
-                          <span className="mock-eyebrow">
-                            {project.category}
-                          </span>
-                          <h3>{project.title}</h3>
-                          <span className="mock-rule" />
-                          <span className="mock-small">
-                            DESIGNED WITH PURPOSE
-                          </span>
-                        </div>
-
-                        <div className="mock-shape" aria-hidden="true">
-                          <span className="shape-ring" />
-                          <span className="shape-disc" />
-                          <span className="shape-block" />
-                        </div>
-                      </div>
-
-                      <div className="mock-bottom">
-                        <span>{project.name.toUpperCase()}</span>
-                        <span>EXPLORE ↗</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span className="project-open-label">
-                    EXPLORE PROJECT <span>↗</span>
-                  </span>
-                </div>
-
-                <div className="project-info">
-                  <div>
-                    <span className="project-category">{project.category}</span>
-                    <h3>{project.name}</h3>
-                    <p>{project.description}</p>
-                    <span className="project-domain">{project.domain}</span>
-                  </div>
-                  <span className="project-index">
-                    <b>↗</b>
-                  </span>
-                </div>
-              </a>
-            ))}
+                </a>
+              );
+            })}
+            {projects.length === 0 && <p className="work-empty">No projects in this category yet.</p>}
           </div>
-
-          <div className="work-footer">
-            <span>BUILT WITH INTENTION.</span>
-            <a href="mailto:hello@cg29solutions.com">
-              LET&apos;S CREATE YOURS <span>↗</span>
-            </a>
-          </div>
+          <div className="curved-work-controls"><button type="button" onClick={() => moveProject(-1)} aria-label="Previous project">←</button><button type="button" onClick={() => moveProject(1)} aria-label="Next project">→</button></div>
+          <div className="work-footer"><span>BUILT WITH INTENTION.</span><a href="https://wa.me/918435284659?text=Hi%20CG29Solutions!%20I%20want%20a%20website%20like%20your%20featured%20work." target="_blank" rel="noopener noreferrer">LET&apos;S CREATE YOURS <span>↗</span></a></div>
         </div>
       </section>
 
 
       
 
+
 <section className="about-section" id="about">
   <div className="about-inner">
-    <span className="about-kicker">A LITTLE ABOUT US</span>
+
+    <span className="about-kicker">
+      KNOW ABOUT US
+    </span>
 
     <h2 className="about-heading">
-      GOOD WORK STARTS WITH GOOD PEOPLE.
+      THE PEOPLE BEHIND
+      <span> THE WORK.</span>
     </h2>
 
-    <div className="about-bottom">
-      <p className="about-description">
-        The people, ideas and ambition behind the work.
-        Get to know the minds building something different.
-      </p>
+    <p className="about-description">
+      Great ideas deserve great people.
+      Discover the minds, creativity and ambition
+      driving CG29Solutions forward.
+    </p>
 
-      <div className="about-action">
-        <a className="about-cta" href="/about">
-          <span>CLICK TO KNOW US</span>
-          <span className="about-cta-arrow" aria-hidden="true">↗</span>
-          <span className="about-cta-shine" aria-hidden="true" />
-        </a>
-        <span className="about-caption">
-          MEET THE FOUNDERS · DISCOVER OUR STORY
+    <div className="about-action">
+      <a className="about-cta" href="/about">
+        <span>MEET THE PEOPLE</span>
+        <span className="about-cta-arrow" aria-hidden="true">
+          ➜
         </span>
-      </div>
+        <span className="about-cta-shine" aria-hidden="true" />
+      </a>
+      <span className="about-caption">
+        OUR STORY · OUR VISION · OUR PEOPLE
+      </span>
     </div>
+
   </div>
-</section> 
+</section>
 
 <section className="connect-section" id="connect">
   <div className="connect-inner">
     <div className="connect-heading">
       <h2>
         <span className="connect-outline">CONNECT</span>
-        <span className="connect-solid">WITH ME<span className="connect-period">.</span></span>
+        <span className="connect-solid">WITH US<span className="connect-period">.</span></span>
       </h2>
     </div>
 
@@ -534,7 +540,7 @@ export default function Home() {
         rel="noreferrer"
       >
         CONNECT
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">✹</span>
       </a>
     </div>
 
@@ -800,9 +806,10 @@ line-height: 0.78;
       
 
 
+
 .work-heading-centered h2 {
   margin: 0;
-  color: #211e19;.work-heading-centered
+  color: #211e19;
   font-family: inherit;
   font-size: clamp(48px, 8vw, 104px);
   font-weight: 950;
@@ -810,6 +817,7 @@ line-height: 0.78;
   letter-spacing: -0.065em;
   text-align: center;
 }
+
 
 .work-heading-centered h2 .work-outline {
   color: transparent;
@@ -1684,7 +1692,7 @@ line-height: 0.78;
   overflow: hidden;
   padding: 48px 24px 54px;
   color: #211e19;
-  background: #f6f2e9;
+  background: #efeeeb;
   background-image: radial-gradient(#8c79591b 0.7px, transparent 0.7px);
   background-size: 19px 19px;
   border-top: 0;
@@ -1740,7 +1748,7 @@ line-height: 0.78;
 
 .connect-solid {
   display: inline-block;
-  color: #211e19;
+  color: #f10c0c;
   -webkit-text-fill-color: #211e19;
   font-weight: 950;
 }
@@ -1849,7 +1857,7 @@ line-height: 0.78;
 }
 
 .connect-button:hover {
-  border-color: #fe0303;
+  border-color: #e25a5a;
   transform: translateY(-2px);
 }
 
@@ -1901,8 +1909,8 @@ line-height: 0.78;
 }
 
 .connect-social-link:hover {
-  border-color: #db0a0a;
-  background: #fffaf1;
+  border-color: #000000;
+  background: #fa0505;
   transform: translateY(-3px);
 }
 
@@ -2470,9 +2478,402 @@ line-height: 0.78;
 }
 
 
+/* PREMIUM IMAGE-LED SERVICES + PROJECT CAROUSEL */
+.services-section-premium{position:relative;overflow:hidden;padding:92px 0 96px;background:#f6f2e9;color:#211e19;border-top:1px solid #e2d8c9}
+.services-premium-inner{width:min(1320px,calc(100% - 64px));margin:0 auto}
+.services-premium-heading{display:flex;justify-content:center;align-items:center;margin:0 0 48px;text-align:center}
+.services-premium-heading h2{margin:0;color:#211e19;font-size:clamp(48px,8vw,104px);font-weight:950;line-height:.92;letter-spacing:-.075em;text-align:center}
+.services-premium-heading h2 span{color:#211e19}.services-premium-heading h2 em{color:#f20d25;font-style:normal}
+.services-premium-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(190px,22vw,285px);gap:14px}
+.service-image-tile{position:relative;display:flex;min-width:0;overflow:hidden;align-items:flex-end;padding:24px;background:#292521;color:#fffaf1;text-decoration:none;isolation:isolate}
+.service-image-tile-1,.service-image-tile-2,.service-image-tile-3{grid-column:span 2}
+.service-image-tile-4{grid-column:2/span 2}.service-image-tile-5{grid-column:4/span 2}
+.service-image-tile img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s;filter:saturate(.82)}
+.service-image-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(15,14,13,.02) 20%,rgba(15,14,13,.78) 100%);transition:background .35s}
+.service-image-tile h3{max-width:90%;margin:0;color:#fffaf1;font-size:clamp(22px,2.3vw,34px);font-weight:900;line-height:1.02;letter-spacing:-.055em}
+.service-image-arrow{position:absolute;right:20px;top:20px;display:grid;width:42px;height:42px;place-items:center;border:1px solid rgba(255,255,255,.72);border-radius:50%;color:white;font-size:22px;transition:transform .3s,background .3s,border-color .3s}
+.service-image-tile:hover img{transform:scale(1.07);filter:saturate(1.05)}.service-image-tile:hover .service-image-arrow{transform:translate(3px,-3px);background:#f20d25;border-color:#f20d25}
+.proof-strip{display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,90px);padding:30px 24px;background:#211e19;color:#fffaf1}
+.proof-item{display:flex;align-items:center;gap:13px}.proof-item strong{color:#ed1c2e;font-size:clamp(25px,3vw,39px);font-weight:950;letter-spacing:-.06em}.proof-item span{max-width:105px;color:#eee5d8;font-size:9px;font-weight:850;letter-spacing:.12em;line-height:1.5}.proof-divider{width:1px;height:35px;background:#ffffff35}
+.work-carousel-section .work-inner{padding-top:88px}.work-carousel-section .work-heading-centered{display:flex;justify-content:center;margin-bottom:30px}.work-heading-centered h2{margin:0;font-size:clamp(52px,8.5vw,112px);font-weight:950;line-height:.9;letter-spacing:-.08em;text-align:center}.work-heading-centered h2 .work-our{color:#211e19}.work-heading-centered h2 .work-word{color:#f20d25}
+.curved-work-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:510px;overflow:hidden;perspective:1400px;touch-action:pan-y;isolation:isolate}
+.curved-project-card{position:absolute;top:50%;left:50%;display:block;width:min(560px,62vw);padding:0;overflow:hidden;border:1px solid #d9cebf;background:#fbf8f1;color:#211e19;text-decoration:none;box-shadow:0 22px 55px rgba(48,35,20,.18);transform:translate(-50%,-50%) translateX(calc(var(--card-offset)*min(34vw,390px))) rotateY(calc(var(--card-offset)*-18deg)) scale(var(--card-scale));opacity:var(--card-opacity);filter:blur(var(--card-blur));z-index:var(--card-z);transition:transform .7s cubic-bezier(.2,.75,.25,1),opacity .5s,filter .5s;pointer-events:auto}
+.curved-project-card:not(.is-current){cursor:pointer}.curved-project-card.is-current{z-index:20;box-shadow:0 28px 65px rgba(48,35,20,.23)}
+.curved-project-preview{position:relative;overflow:hidden;aspect-ratio:16/10;background:#e4ddd2}.curved-project-photo{position:absolute;inset:0;background-color:#e4ddd2;background-position:center;background-size:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}.curved-project-card:hover .curved-project-photo{transform:scale(1.035)}.curved-project-open{position:absolute;right:18px;bottom:18px;display:grid;width:48px;height:48px;place-items:center;border-radius:50%;background:#f20d25;color:white;font-size:24px}
+.curved-project-meta{padding:19px 22px 22px}.curved-project-meta>span{color:#ed1c2e;font-size:9px;font-weight:900;letter-spacing:.14em}.curved-project-meta h3{margin:6px 0;color:#211e19;font-size:clamp(21px,2.3vw,29px);font-weight:900;letter-spacing:-.05em}.curved-project-meta p{margin:0;color:#75695c;font-size:12px;line-height:1.6}.curved-project-meta>b{display:block;margin-top:15px;color:#211e19;font-size:9px;letter-spacing:.1em}
+.curved-work-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 0}.curved-work-controls button{display:grid;width:48px;height:48px;place-items:center;border:1px solid #cfc2b1;border-radius:50%;background:transparent;color:#211e19;font-size:23px;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s}.curved-work-controls button:hover{border-color:#f20d25;background:#f20d25;color:white;transform:translateY(-2px)}.work-empty{position:relative;z-index:30;color:#75695c}
+@media(max-width:900px){.services-premium-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:230px}.service-image-tile-1,.service-image-tile-2,.service-image-tile-3,.service-image-tile-4,.service-image-tile-5{grid-column:span 1}.service-image-tile-5{grid-column:1/span 2}.curved-work-stage{min-height:420px}.curved-project-card{width:min(440px,68vw)}.services-premium-heading h2{font-size:clamp(40px,7vw,68px)}.work-heading-centered h2{font-size:clamp(42px,7vw,68px)}}
+@media(max-width:600px){.services-section-premium{padding:48px 0 54px}.services-premium-inner{width:calc(100% - 32px)}.services-premium-heading{margin-bottom:24px}.services-premium-heading h2{font-size:clamp(32px,9.2vw,48px);line-height:1;letter-spacing:-.06em}.services-premium-grid{grid-template-columns:1fr 1fr;grid-auto-rows:158px;gap:9px}.service-image-tile{padding:12px}.service-image-tile-1,.service-image-tile-2,.service-image-tile-3,.service-image-tile-4{grid-column:span 1}.service-image-tile-5{grid-column:1/span 2}.service-image-tile h3{font-size:clamp(15px,4.2vw,19px);line-height:1.05}.service-image-arrow{top:9px;right:9px;width:29px;height:29px;font-size:15px}.proof-strip{gap:10px;padding:18px 10px}.proof-item{flex-direction:column;align-items:center;gap:5px;text-align:center}.proof-item strong{font-size:24px}.proof-item span{font-size:6.5px;text-align:center;letter-spacing:.08em}.proof-divider{height:30px}.work-carousel-section .work-inner{width:calc(100% - 28px);padding-top:46px}.work-heading-centered{margin:0 0 22px!important}.work-heading-centered h2{font-size:clamp(34px,10vw,52px);line-height:1;letter-spacing:-.06em;white-space:nowrap}.curved-work-stage{min-height:330px;margin:0 -8px}.curved-project-card{width:min(300px,76vw);transform:translate(-50%,-50%) translateX(calc(var(--card-offset)*min(43vw,230px))) rotateY(calc(var(--card-offset)*-12deg)) scale(var(--card-scale));}.curved-project-preview{aspect-ratio:4/3}.curved-project-meta{padding:12px 13px 14px}.curved-project-meta h3{font-size:18px}.curved-project-meta p{font-size:10px}.curved-project-meta>b{font-size:8px;margin-top:10px}.curved-work-controls{margin-top:8px}.curved-work-controls button{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.service-image-tile img,.service-image-arrow,.curved-project-card,.curved-work-controls button{transition:none}}
 
-      `}
-      </style>
+/* Refined work heading + seamless image-first carousel */
+.work-carousel-section .work-heading-centered h2{
+  font-size:clamp(46px,6.2vw,82px);
+  line-height:.96;
+  letter-spacing:-.065em;
+}
+.curved-work-stage{
+  min-height:500px;
+  perspective:1600px;
+  overflow:hidden;
+  padding:12px 0 22px;
+}
+.curved-project-card{
+  width:min(540px,58vw);
+  border:0;
+  border-radius:2px;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  transition:transform .82s cubic-bezier(.22,1,.36,1),opacity .65s ease,filter .65s ease;
+}
+.curved-project-card.is-current{box-shadow:none}
+.curved-project-preview{
+  position:relative;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  background:#d9d2c7;
+  box-shadow:0 18px 48px rgba(35,27,18,.15);
+  isolation:isolate;
+}
+.curved-project-photo{
+  z-index:-1;
+  background-position:center;
+  background-size:cover;
+  transform:scale(1.001);
+  transition:transform 1.1s cubic-bezier(.22,1,.36,1);
+}
+.curved-project-card.is-current .curved-project-photo{transform:scale(1.035)}
+.curved-project-meta{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  padding:30px 30px 27px;
+  color:#fffaf1;
+  pointer-events:none;
+}
+.curved-project-meta>span{color:#ff5364;font-size:9px;font-weight:900;letter-spacing:.16em}
+.curved-project-meta h3{margin:7px 0 5px;color:#fffaf1;font-size:clamp(24px,2.5vw,34px);font-weight:900;letter-spacing:-.055em}
+.curved-project-meta p{max-width:360px;margin:0;color:rgba(255,250,241,.82);font-size:12px;line-height:1.55}
+.curved-project-meta>b{display:inline-block;margin-top:13px;color:#fffaf1;font-size:9px;letter-spacing:.12em}
+.curved-project-open{right:22px;top:22px;bottom:auto;width:42px;height:42px;background:#f20d25;font-size:21px;box-shadow:0 6px 18px #0002}
+.curved-project-card:not(.is-current) .curved-project-meta{opacity:.72}
+.curved-work-controls{gap:10px;margin-top:2px}
+.curved-work-controls button{width:44px;height:44px;border-color:#bdb2a3;background:#f6f2e9}
+.curved-work-controls button:focus-visible{outline:2px solid #f20d25;outline-offset:4px}
+@media(max-width:900px){
+  .work-carousel-section .work-heading-centered h2{font-size:clamp(42px,7vw,62px)}
+  .curved-work-stage{min-height:420px}
+  .curved-project-card{width:min(440px,66vw)}
+}
+@media(max-width:600px){
+  .work-carousel-section .work-inner{padding-top:42px}
+  .work-carousel-section .work-heading-centered{margin:0 0 16px!important}
+  .work-carousel-section .work-heading-centered h2{font-size:clamp(31px,8.4vw,43px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
+  .curved-work-stage{min-height:300px;margin:0 -10px;padding:4px 0 12px}
+  .curved-project-card{width:min(286px,72vw);transform:translate(-50%,-50%) translateX(calc(var(--card-offset)*min(39vw,205px))) rotateY(calc(var(--card-offset)*-9deg)) scale(var(--card-scale))}
+  .curved-project-preview{aspect-ratio:4/3}
+  .curved-project-meta{padding:17px 16px 16px}
+  .curved-project-meta>span{font-size:8px}
+  .curved-project-meta h3{font-size:20px;margin:5px 0 3px}
+  .curved-project-meta p{font-size:10px;line-height:1.4}
+  .curved-project-meta>b{font-size:8px;margin-top:9px}
+  .curved-project-open{right:12px;top:12px;width:34px;height:34px;font-size:18px}
+  .curved-work-controls{margin-top:4px}
+  .curved-work-controls button{width:38px;height:38px;font-size:19px}
+}
+
+
+        /* Scroll-triggered reveals: subtle, staggered and layout-safe. */
+        .scroll-reveal {
+          opacity: 0;
+          transform: translate3d(0, 34px, 0);
+          filter: blur(5px);
+          transition:
+            opacity 720ms cubic-bezier(.22, 1, .36, 1),
+            transform 820ms cubic-bezier(.22, 1, .36, 1),
+            filter 820ms cubic-bezier(.22, 1, .36, 1);
+          will-change: opacity, transform;
+        }
+        .scroll-reveal.is-revealed {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+          filter: blur(0);
+        }
+        .service-image-tile.scroll-reveal:nth-child(2) { transition-delay: 70ms; }
+        .service-image-tile.scroll-reveal:nth-child(3) { transition-delay: 140ms; }
+        .service-image-tile.scroll-reveal:nth-child(4) { transition-delay: 210ms; }
+        .service-image-tile.scroll-reveal:nth-child(5) { transition-delay: 280ms; }
+
+        /* The red-and-black line continuously travels, fades and redraws. */
+        .work-animated-line {
+          position: relative;
+          width: min(390px, 62vw);
+          height: 3px;
+          overflow: hidden;
+          margin: 0 auto;
+          background: #211e19;
+          isolation: isolate;
+        }
+        .work-animated-line::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent 0%, #ff1028 22%, #ff1028 62%, transparent 100%);
+          opacity: .28;
+        }
+        .work-animated-line span {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 42%;
+          background: linear-gradient(90deg, transparent 0%, #ff1028 28%, #ff1028 76%, transparent 100%);
+          animation: workLineLoop 2.8s cubic-bezier(.65, 0, .35, 1) infinite;
+        }
+        @keyframes workLineLoop {
+          0% { transform: translateX(-115%); opacity: 0; }
+          12% { opacity: 1; }
+          72% { opacity: 1; }
+          100% { transform: translateX(260%); opacity: 0; }
+        }
+        @media (max-width: 600px) {
+          .work-animated-line { width: min(250px, 58vw); height: 2px; }
+          .scroll-reveal { transform: translate3d(0, 22px, 0); filter: blur(3px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .scroll-reveal,
+          .scroll-reveal.is-revealed {
+            opacity: 1;
+            transform: none;
+            filter: none;
+            transition: none;
+          }
+          .work-animated-line span { animation: none; transform: translateX(70%); opacity: 1; }
+        }
+     
+/* ABOUT SECTION — CENTERED PREMIUM REDESIGN */
+
+.about-section .about-inner {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 100px 0 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.about-section .about-kicker {
+  margin-bottom: 25px;
+  color: #b65f3d;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.24em;
+  text-align: center;
+}
+
+.about-section .about-heading {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  color: #25221e;
+  font-size: clamp(43px, 7vw, 88px);
+  font-weight: 950;
+  line-height: 0.98;
+  letter-spacing: -0.075em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.about-section .about-description {
+  max-width: 590px;
+  margin: 24px auto 34px;
+  color: #71695f;
+  font-size: clamp(15px, 1.4vw, 17px);
+  font-weight: 450;
+  line-height: 1.85;
+  letter-spacing: 0.005em;
+  text-align: center;
+}
+
+/* CENTERED BUTTON */
+
+.about-section .about-action {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 8px auto 0;
+}
+
+.about-section .about-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  min-width: 265px;
+  padding: 17px 18px 17px 24px;
+  color: #f8f3e9;
+  background: #25221e;
+  border: 1px solid #25221e;
+  border-bottom: 4px solid #fc0909;
+  border-radius: 2px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  transition: transform 0.3s ease, background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.about-section .about-cta:hover {
+  transform: translateY(-5px);
+  background: #f40909;
+  border-color: #000000;
+  box-shadow: 7px 8px 0 #25221e;
+}
+
+.about-section .about-cta-arrow {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: #000000;
+  font-size: 21px;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.about-section .about-cta:hover .about-cta-arrow {
+  transform: translate(3px, -3px);
+  background: #000000;
+}
+
+.about-section .about-caption {
+  margin: 26px 0 0;
+  color: #82776a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .about-section .about-inner {
+    width: calc(100% - 40px);
+    padding: 70px 0 75px;
+  }
+
+  .about-section .about-heading {
+    font-size: clamp(39px, 10vw, 62px);
+    line-height: 1.02;
+    letter-spacing: -0.065em;
+  }
+
+  .about-section .about-description {
+    max-width: 440px;
+    margin: 20px auto 28px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .about-section .about-cta {
+    min-width: 245px;
+    gap: 30px;
+  }
+
+  .about-section .about-caption {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-section .about-cta,
+  .about-section .about-cta-arrow {
+    transition: none;
+  }
+}
+   /* PREMIUM SERVICE PRICING */
+
+.service-tile-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.service-tile-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255,255,255,.35);
+}
+
+.service-tile-price span {
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .15em;
+  line-height: 1.4;
+}
+
+.service-tile-price strong {
+  display: inline-block;
+  color: #ff263d;
+  font-size: clamp(23px, 2.5vw, 35px);
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -.055em;
+  text-shadow:
+    0 0 5px rgba(255, 20, 45, .65),
+    0 0 15px rgba(255, 20, 45, .45);
+  animation: servicePricePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes servicePricePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    text-shadow: 0 0 5px rgba(255, 20, 45, .65),
+                 0 0 15px rgba(255, 20, 45, .45);
+  }
+  50% {
+    opacity: .82;
+    transform: scale(1.045);
+    text-shadow: 0 0 9px rgba(255, 20, 45, .9),
+                 0 0 25px rgba(255, 20, 45, .7);
+  }
+}
+
+@media (max-width: 600px) {
+  .service-tile-price {
+    gap: 5px;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .service-tile-price span {
+    font-size: 7px;
+  }
+
+  .service-tile-price strong {
+    font-size: clamp(17px, 5vw, 23px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-tile-price strong {
+    animation: none;
+  }
+} `}</style>
+
     </main>
   );
 }
