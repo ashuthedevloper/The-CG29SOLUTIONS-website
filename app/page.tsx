@@ -596,8 +596,8 @@ export default function Home() {
         Digital solutions built to move your business forward.
       </p>
 
-      <a className="footer-email-link" href="mailto:ft.ashuyadav@gmail.com">
-        ft.ashuyadav@gmail.com <span>↗</span>
+      <a className="footer-email-link" href="mailto:cg29solutions@gmail.com">
+        cg29solutions@gmail.com <span>↗</span>
       </a>
     </div>
 
