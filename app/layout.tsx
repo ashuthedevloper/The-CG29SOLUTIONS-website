@@ -21,11 +21,31 @@ export const metadata: Metadata = {
   creator: siteName,
   publisher: siteName,
 
+  keywords: [
+    "CG29Solutions",
+    "web development company in Chhattisgarh",
+    "website development company in Chhattisgarh",
+    "website design company in Chhattisgarh",
+    "best web agency in CG",
+    "digital agency in Chhattisgarh",
+    "website development in Surajpur",
+    "website designer in Surajpur",
+    "website development in Ambikapur",
+    "web development company in Ambikapur",
+    "digital marketing agency in Chhattisgarh",
+    "SEO services in Chhattisgarh",
+    "social media marketing in Chhattisgarh",
+    "business website development",
+    "professional website development",
+    "Best Website Development Company in Chhattisgarh",
+    "Founded by Satyam yadav (Ashu Yadav),"
+  ],
+
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName,
+    siteName: siteName,
     title:
       "CG29Solutions | Professional Website Development & Digital Services",
     description:
@@ -92,7 +112,6 @@ export default function RootLayout({
           }}
         />
       </head>
-
       <body>{children}</body>
     </html>
   );
