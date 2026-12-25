@@ -1,13 +1,12 @@
 
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://www.cg29solutions.in/";
-// Change after custom domain connection.
+const siteUrl = "https://cg29solutions.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: siteUrl,
+      url: `${siteUrl}/`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
