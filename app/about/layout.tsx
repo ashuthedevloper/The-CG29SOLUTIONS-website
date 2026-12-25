@@ -1,24 +1,31 @@
 
 import type { Metadata } from "next";
 
-const siteUrl = "https://cg29solutions1.vercel.app";
-// Change this after connecting the custom domain.
+const siteUrl = "https://cg29solutions.in";
 
 export const metadata: Metadata = {
   title: "Meet Our Founders | Satyam Yadav & Aashish Kushwaha",
+
   description:
-    "Meet Satyam Yadav, also known as Ashu Yadav, founder of CG29Solutions, and Aashish Kushwaha, co-founder of the creative digital agency.",
+    "Meet Satyam Yadav (Ashu Yadav) and Aashish Kushwaha, the founders behind CG29Solutions. Discover our vision, team and approach to digital solutions.",
 
   alternates: {
-    canonical: "/about",
+    canonical: `${siteUrl}/about`,
   },
 
   openGraph: {
-    title: "Satyam Yadav & Aashish Kushwaha | CG29Solutions",
+    title: "Meet Our Founders | CG29Solutions",
     description:
-      "Meet the people behind CG29Solutions and discover their vision for creative digital solutions.",
+      "Get to know Satyam Yadav and Aashish Kushwaha, the people behind CG29Solutions and its vision for creative digital solutions.",
     url: `${siteUrl}/about`,
+    siteName: "CG29Solutions",
+    locale: "en_IN",
     type: "profile",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -29,11 +36,11 @@ const peopleSchema = {
       "@type": "Person",
       "@id": `${siteUrl}/about#satyam-yadav`,
       name: "Satyam Yadav",
-      alternateName: ["Ashu Yadav"],
+      alternateName: "Ashu Yadav",
       url: `${siteUrl}/about`,
       jobTitle: "Founder of CG29Solutions",
       description:
-        "Satyam Yadav, also known as Ashu Yadav, is the founder of CG29Solutions, a creative digital agency focused on website development and digital solutions.",
+        "Satyam Yadav, also known as Ashu Yadav, is the founder of CG29Solutions.",
       worksFor: {
         "@id": `${siteUrl}/#organization`,
       },
@@ -48,7 +55,7 @@ const peopleSchema = {
       url: `${siteUrl}/about`,
       jobTitle: "Co-Founder of CG29Solutions",
       description:
-        "Aashish Kushwaha is the co-founder of CG29Solutions, working alongside the team to build creative digital solutions.",
+        "Aashish Kushwaha is the co-founder of CG29Solutions.",
       worksFor: {
         "@id": `${siteUrl}/#organization`,
       },
