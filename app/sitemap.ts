@@ -1,7 +1,7 @@
 
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://cg29solutions1.vercel.app";
+const siteUrl = "https://www.cg29solutions.in/";
 // Change after custom domain connection.
 
 export default function sitemap(): MetadataRoute.Sitemap {
