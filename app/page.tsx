@@ -181,7 +181,7 @@ export default function Home() {
           aria-label="Main navigation"
         >
           <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-          <a href="#work" onClick={() => setMenuOpen(false)}>Our work</a>
+         <a href="/work" onClick={() => setMenuOpen(false)}>Our work</a>
          
 <a href="/about" onClick={() => setMenuOpen(false)}>About</a>
 
