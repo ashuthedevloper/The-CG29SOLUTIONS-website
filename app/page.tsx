@@ -363,33 +363,23 @@ export default function Home() {
   {[
     {
       title: "Website Development",
-      price: "₹3,499/-",
-      note: "STARTING FROM",
-      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85",
+      image: "/images/services/website-development.jpg",
     },
     {
       title: "Social Media Management",
-      price: "₹8,000/-",
-      note: "STARTING FROM",
-      image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=85",
+      image: "/images/services/social-media.jpg",
     },
     {
       title: "Video Editing",
-      price: "₹499/-",
-      note: "STARTING FROM",
-      image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=85",
+      image: "/images/services/video-editing.jpg",
     },
     {
       title: "Meta Ads",
-      price: "₹2,499 + ₹4,000",
-      note: "MANAGEMENT FEE + AD BUDGET",
-      image: "https://images.unsplash.com/photo-1557838923-2985c318be48?auto=format&fit=crop&w=1200&q=85",
+      image: "/images/services/meta-ads.jpg",
     },
     {
       title: "Business Automation",
-      price: "₹15,000/-",
-      note: "STARTING FROM",
-      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
+      image: "/images/services/automation.jpg",
     },
   ].map((service, index) => (
     <a
@@ -403,14 +393,8 @@ export default function Home() {
     >
       <img src={service.image} alt="" loading="lazy" />
       <span className="service-image-shade" />
-
       <div className="service-tile-content">
         <h3>{service.title}</h3>
-
-        <div className="service-tile-price">
-          <span>{service.note}</span>
-          <strong>{service.price}</strong>
-        </div>
       </div>
 
       <span className="service-image-arrow" aria-hidden="true">↗</span>
@@ -435,13 +419,24 @@ export default function Home() {
             <h2><span className="work-our">OUR</span> <span className="work-word">WORK</span></h2>
             <div className="work-animated-line" aria-hidden="true"><span /></div>
           </div>
-          <div className="curved-work-stage" onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0].clientX - touchStartX.current; if (Math.abs(delta) > 35) moveProject(delta < 0 ? 1 : -1); touchStartX.current = null; }}>
+          <div
+            className="curved-work-stage"
+            tabIndex={0}
+            role="region"
+            aria-label="Featured projects carousel. Use left and right arrow keys to browse."
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") { event.preventDefault(); moveProject(1); }
+              if (event.key === "ArrowLeft") { event.preventDefault(); moveProject(-1); }
+            }}
+            onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = event.changedTouches[0].clientX - touchStartX.current; if (Math.abs(delta) > 35) moveProject(delta < 0 ? 1 : -1); touchStartX.current = null; }}
+          >
             {projects.map((project, index) => {
               const offset = index - activeProject;
               const count = projects.length;
               const normalized = count > 0 ? ((offset + count + Math.floor(count / 2)) % count) - Math.floor(count / 2) : 0;
               return (
-                <a key={project.number} className={`curved-project-card ${normalized === 0 ? "is-current" : ""}`} href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} website`} style={{ "--card-offset": normalized, "--card-scale": Math.max(0.64, 1 - Math.abs(normalized) * 0.12), "--card-opacity": Math.max(0.35, 1 - Math.abs(normalized) * 0.2), "--card-blur": `${Math.abs(normalized) * 0.5}px`, "--card-z": 10 - Math.abs(normalized), "--project-accent": project.accent } as React.CSSProperties} onClick={(event) => { if (normalized !== 0) { event.preventDefault(); setActiveProject(index); } }}>
+                <a key={project.number} className={`curved-project-card ${normalized === 0 ? "is-current" : ""}`} href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} website`} style={{ "--card-offset": normalized, "--card-scale": Math.max(0.64, 1 - Math.abs(normalized) * 0.12), "--card-curve": `${Math.abs(normalized) * 24}px`, "--card-opacity": Math.max(0.35, 1 - Math.abs(normalized) * 0.2), "--card-blur": `${Math.abs(normalized) * 0.5}px`, "--card-z": 10 - Math.abs(normalized), "--project-accent": project.accent } as React.CSSProperties} onClick={(event) => { if (normalized !== 0) { event.preventDefault(); setActiveProject(index); } }}>
                   <div className="curved-project-preview">
                     <div className="curved-project-photo" style={{ backgroundImage: `linear-gradient(180deg, rgba(20,18,16,.02) 25%, rgba(20,18,16,.78) 100%), url("${project.image}")` }} role="img" aria-label={`${project.name} project preview`} />
                     <span className="curved-project-open" aria-hidden="true">↗</span>
@@ -453,7 +448,19 @@ export default function Home() {
             {projects.length === 0 && <p className="work-empty">No projects in this category yet.</p>}
           </div>
           <div className="curved-work-controls"><button type="button" onClick={() => moveProject(-1)} aria-label="Previous project">←</button><button type="button" onClick={() => moveProject(1)} aria-label="Next project">→</button></div>
-          <div className="work-footer"><span>BUILT WITH INTENTION.</span><a href="https://wa.me/918435284659?text=Hi%20CG29Solutions!%20I%20want%20a%20website%20like%20your%20featured%20work." target="_blank" rel="noopener noreferrer">LET&apos;S CREATE YOURS <span>↗</span></a></div>
+          <div className="curved-work-pagination" aria-label="Choose a project">
+            {projects.map((project, index) => (
+              <button
+                key={project.number}
+                type="button"
+                className={activeProject === index ? "is-active" : ""}
+                aria-label={`Show ${project.name}`}
+                aria-pressed={activeProject === index}
+                onClick={() => setActiveProject(index)}
+              />
+            ))}
+          </div>
+          <div className="work-footer"><span>BUILT WITH INTENTION.</span><a href="/work" aria-label="Explore all projects on the Our Work page">EXPLORE ALL PROJECTS <span>↗</span></a></div>
         </div>
       </section>
 
@@ -635,7 +642,7 @@ export default function Home() {
 
       <div className="footer-link-group">
         <h3>CONNECT</h3>
-        <a href="mailto:ft.ashuyadav@gmail.com">Email <span>↗</span></a>
+        <a href="mailto:cg29solutions@gmail.com">Email <span>↗</span></a>
         <a href="tel:+918435284659">Call <span>↗</span></a>
         <a href="https://wa.me/918435284659" target="_blank" rel="noopener noreferrer">
           WhatsApp <span>↗</span>
@@ -1303,7 +1310,7 @@ line-height: 0.78;
 
         .work-footer a span {
           margin-left: 9px;
-          color: #b45d38;
+          color: #ff0000;
         }
 
        
@@ -1327,7 +1334,7 @@ line-height: 0.78;
 .about-kicker {
   display: block;
   margin-bottom: 20px;
-  color: #a85430;
+  color: #ff0000;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -1372,7 +1379,7 @@ line-height: 0.78;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.1em;
-  box-shadow: 0 5px 0 #b45d38;
+  box-shadow: 0 5px 0 #d32222;
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease,
@@ -2842,7 +2849,7 @@ line-height: 0.78;
     opacity: 1;
     transform: scale(1);
     text-shadow: 0 0 5px rgba(255, 20, 45, .65),
-                 0 0 15px rgba(255, 20, 45, .45);
+                 0 0 15px rgb(255, 0, 25);
   }
   50% {
     opacity: .82;
@@ -2872,7 +2879,329 @@ line-height: 0.78;
   .service-tile-price strong {
     animation: none;
   }
-} `}</style>
+}
+
+/* REQUESTED REFINEMENT: 3D service price cards + richer curved work carousel */
+.service-image-tile {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 5px 0 #171512, 0 16px 30px rgba(33,30,25,.16);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1), box-shadow .55s, border-color .35s;
+}
+.service-image-tile:hover,
+.service-image-tile:focus-visible {
+  z-index: 3;
+  transform: perspective(1000px) translateY(-10px) rotateX(3deg) rotateY(-2deg);
+  border-color: rgba(242,13,37,.8);
+  box-shadow: 0 8px 0 #171512, 0 28px 48px rgba(33,30,25,.28), 0 0 0 1px rgba(242,13,37,.16);
+  outline: none;
+}
+.service-image-tile:focus-visible { outline: 2px solid #f20d25; outline-offset: 4px; }
+.service-tile-content { transform: translateZ(28px); }
+.service-image-arrow { transform: translateZ(34px); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.service-image-tile:hover .service-image-shade { background: linear-gradient(180deg,rgba(15,14,13,.08) 12%,rgba(15,14,13,.86) 100%); }
+.curved-project-card {
+  transform: translate(-50%, calc(-50% + var(--card-curve))) translateX(calc(var(--card-offset)*min(34vw,390px))) rotateY(calc(var(--card-offset)*-18deg)) scale(var(--card-scale));
+  transform-origin: center center;
+}
+.curved-work-stage:focus-visible { outline: 2px solid #f20d25; outline-offset: -8px; }
+.curved-work-pagination { display:flex; align-items:center; justify-content:center; gap:9px; margin:18px auto 0; }
+.curved-work-pagination button { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:#c9bdae; cursor:pointer; transition:width .35s,background .35s,transform .35s; }
+.curved-work-pagination button:hover { transform:scale(1.25); background:#f20d25; }
+.curved-work-pagination button.is-active { width:28px; background:#f20d25; }
+.work-carousel-section .work-footer { margin-top:26px; padding:22px 0 0; }
+.work-carousel-section .work-footer a { display:inline-flex; align-items:center; gap:22px; padding:16px 22px; border:1px solid #211e19; background:#211e19; color:#fffaf1; box-shadow:0 5px 0 #f20d25; transition:transform .3s,box-shadow .3s,background .3s; }
+.work-carousel-section .work-footer a span { margin:0; color:#fffaf1; transition:transform .3s; }
+.work-carousel-section .work-footer a:hover { transform:translateY(-4px); background:#f20d25; box-shadow:0 8px 0 #211e19; }
+.work-carousel-section .work-footer a:hover span { transform:translate(3px,-3px); }
+@media(max-width:600px) {
+  .curved-project-card { transform:translate(-50%,calc(-50% + var(--card-curve))) translateX(calc(var(--card-offset)*min(39vw,205px))) rotateY(calc(var(--card-offset)*-9deg)) scale(var(--card-scale)); }
+  .curved-work-pagination { margin-top:13px; }
+  .work-carousel-section .work-footer { align-items:center; }
+  .work-carousel-section .work-footer a { width:100%; justify-content:space-between; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .service-image-tile,.curved-work-pagination button,.work-carousel-section .work-footer a { transition:none; }
+}
+
+/* FINAL REQUEST: numbered editorial service cards + premium project/hero CTAs */
+.services-section-premium .services-premium-grid { gap: 18px; }
+.services-section-premium .service-image-tile {
+  min-height: 250px; padding: 24px 23px 22px; overflow: visible;
+  border: 1px solid #171512; border-radius: 19px;
+  background: #ffc629; color: #171512;
+  box-shadow: 5px 6px 0 #171512, 0 18px 30px rgba(33,30,25,.10);
+  transform: perspective(1100px) translateZ(0);
+  transition: transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .42s, background .3s;
+}
+.services-section-premium .service-image-tile:nth-child(2),
+.services-section-premium .service-image-tile:nth-child(4) { background: #fffaf1; color: #171512; }
+.services-section-premium .service-image-tile:nth-child(3),
+.services-section-premium .service-image-tile:nth-child(5) { background: #171615; color: #fffaf1; }
+.services-section-premium .service-image-tile img,
+.services-section-premium .service-image-tile .service-image-shade { opacity: 0; pointer-events:none; }
+.services-section-premium .service-tile-number {
+  position:relative; z-index:2; display:block; margin:0 0 14px;
+  color:#ff4b12; font-size:clamp(27px,3vw,38px); line-height:1;
+  font-weight:950; letter-spacing:-.06em; transform:translateZ(34px);
+}
+.services-section-premium .service-tile-content { position:relative; z-index:2; width:100%; transform:translateZ(28px); }
+.services-section-premium .service-image-tile h3 {
+  max-width:100%; margin:0 0 13px; color:inherit;
+  font-size:clamp(19px,2vw,27px); line-height:1.05; letter-spacing:-.045em;
+}
+.services-section-premium .service-tile-price {
+  display:flex; flex-direction:column; align-items:flex-start; gap:7px;
+  margin:0; padding-top:13px; border-top:1px solid currentColor;
+  color:inherit;
+}
+.services-section-premium .service-tile-price span { color:inherit; opacity:.72; font-size:9px; font-weight:800; letter-spacing:.09em; }
+.services-section-premium .service-tile-price strong { color:inherit; font-size:clamp(20px,2.3vw,29px); font-weight:950; letter-spacing:-.045em; }
+.services-section-premium .service-image-arrow { top:22px; right:22px; width:35px; height:35px; border-color:currentColor; color:inherit; }
+.services-section-premium .service-image-tile:hover,
+.services-section-premium .service-image-tile:focus-visible {
+  transform:perspective(1100px) translateY(-9px) rotateX(3deg) rotateY(-2deg);
+  box-shadow:7px 10px 0 #171512, 0 28px 42px rgba(33,30,25,.2);
+  border-color:#171512;
+}
+.services-section-premium .service-image-tile:hover .service-image-arrow { background:#ff4b12; border-color:#ff4b12; color:#fff; }
+.work-carousel-section .work-footer a {
+  position:relative; gap:25px; padding:17px 25px; border-radius:999px;
+  border:1px solid #171512; background:#ffc629; color:#171512;
+  font-size:11px; font-weight:950; letter-spacing:.08em;
+  box-shadow:0 6px 0 #171512, 0 14px 25px rgba(33,30,25,.13);
+  transition:transform .3s,box-shadow .3s,background .3s,color .3s;
+}
+.work-carousel-section .work-footer a span { color:inherit; font-size:19px; }
+.work-carousel-section .work-footer a:hover { transform:translateY(-5px); background:#171615; color:#fffaf1; box-shadow:0 10px 0 #f20d25, 0 20px 32px rgba(33,30,25,.2); }
+.hero-actions .button-primary {
+  position:relative; isolation:isolate; overflow:hidden;
+  min-height:60px; padding:0 25px; border:1px solid #171512; border-radius:999px;
+  background:#ffc629; color:#171512; font-weight:950; letter-spacing:.015em;
+  box-shadow:0 6px 0 #171512, 0 15px 28px rgba(33,30,25,.15);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s,color .28s;
+}
+.hero-actions .button-primary::before {
+  content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 72%);
+  transform:translateX(-130%); transition:transform .65s ease;
+}
+.hero-actions .button-primary:hover { transform:translateY(-5px); background:#171615; color:#fffaf1; box-shadow:0 10px 0 #f20d25,0 22px 34px rgba(33,30,25,.2); }
+.hero-actions .button-primary:hover::before { transform:translateX(130%); }
+.hero-actions .button-primary .button-icon { display:grid; width:31px; height:31px; place-items:center; border-radius:50%; background:#171615; color:#ffc629; transition:transform .3s,background .3s,color .3s; }
+.hero-actions .button-primary:hover .button-icon { transform:rotate(45deg); background:#ffc629; color:#171615; }
+@media(max-width:900px) {
+  .services-section-premium .service-image-tile { min-height:220px; }
+}
+@media(max-width:600px) {
+  .services-section-premium .services-premium-grid { gap:11px; }
+  .services-section-premium .service-image-tile { min-height:170px; padding:14px 12px 13px; border-radius:14px; box-shadow:4px 4px 0 #171512,0 10px 18px rgba(33,30,25,.10); }
+  .services-section-premium .service-tile-number { margin-bottom:9px; font-size:25px; }
+  .services-section-premium .service-image-tile h3 { margin-bottom:9px; font-size:clamp(14px,3.8vw,18px); }
+  .services-section-premium .service-tile-price { gap:4px; padding-top:8px; }
+  .services-section-premium .service-tile-price span { font-size:6px; }
+  .services-section-premium .service-tile-price strong { font-size:clamp(14px,4vw,19px); }
+  .services-section-premium .service-image-arrow { top:10px; right:10px; width:25px; height:25px; font-size:13px; }
+  .hero-actions .button-primary { min-height:54px; padding:0 20px; }
+  .work-carousel-section .work-footer a { justify-content:center; min-height:54px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero-actions .button-primary,.hero-actions .button-primary::before,.hero-actions .button-primary .button-icon { transition:none; }
+}
+
+
+/* USER-REQUESTED FINAL TOUCHES: premium 3D service cards, no prices/numbers, red work CTA */
+.services-section-premium .services-premium-grid {
+  perspective: 1500px;
+  gap: 20px;
+}
+.services-section-premium .service-image-tile {
+  position: relative;
+  min-height: 270px;
+  padding: 25px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 20px;
+  background: #171615;
+  color: #fffaf1;
+  box-shadow:
+    0 3px 0 #0c0b0a,
+    0 12px 24px rgba(20,16,12,.14),
+    0 26px 48px rgba(20,16,12,.10);
+  transform: perspective(1200px) translateZ(0) rotateX(0) rotateY(0);
+  transform-style: preserve-3d;
+  transition:
+    transform .55s cubic-bezier(.2,.8,.2,1),
+    box-shadow .55s cubic-bezier(.2,.8,.2,1),
+    border-color .35s;
+}
+.services-section-premium .service-image-tile:nth-child(n) {
+  background: #171615;
+  color: #fffaf1;
+}
+.services-section-premium .service-image-tile img {
+  z-index: 0;
+  opacity: 1;
+  filter: saturate(.78) brightness(.72);
+  transform: scale(1.015);
+  transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s;
+}
+.services-section-premium .service-image-tile .service-image-shade {
+  z-index: 1;
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(12,11,10,.08) 0%, rgba(12,11,10,.20) 35%, rgba(12,11,10,.91) 100%),
+    linear-gradient(135deg, rgba(242,13,37,.12), transparent 55%);
+}
+.services-section-premium .service-tile-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  transform: translateZ(38px);
+}
+.services-section-premium .service-image-tile h3 {
+  max-width: 92%;
+  margin: 0;
+  color: #fffaf1;
+  font-size: clamp(21px, 2.15vw, 30px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  text-shadow: 0 3px 18px rgba(0,0,0,.25);
+}
+.services-section-premium .service-image-arrow {
+  z-index: 3;
+  top: 20px;
+  right: 20px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 50%;
+  background: rgba(18,16,15,.22);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  transform: translateZ(48px);
+}
+.services-section-premium .service-image-tile:hover,
+.services-section-premium .service-image-tile:focus-visible {
+  z-index: 4;
+  border-color: rgba(242,13,37,.85);
+  transform: perspective(1200px) translateY(-11px) rotateX(3deg) rotateY(-2deg) scale(1.015);
+  box-shadow:
+    0 7px 0 #0c0b0a,
+    0 25px 42px rgba(20,16,12,.24),
+    0 38px 65px rgba(20,16,12,.18);
+  outline: none;
+}
+.services-section-premium .service-image-tile:hover img,
+.services-section-premium .service-image-tile:focus-visible img {
+  transform: scale(1.09);
+  filter: saturate(1.02) brightness(.82);
+}
+.services-section-premium .service-image-tile:hover .service-image-arrow,
+.services-section-premium .service-image-tile:focus-visible .service-image-arrow {
+  background: #f20d25;
+  border-color: #f20d25;
+  color: #fff;
+  transform: translate3d(3px,-3px,48px);
+}
+.work-carousel-section .work-footer a {
+  border: 1px solid #f20d25;
+  background: #f20d25;
+  color: #fffaf1;
+  box-shadow: 0 6px 0 #171512, 0 14px 25px rgba(33,30,25,.13);
+}
+.work-carousel-section .work-footer a span { color: #fffaf1; }
+.work-carousel-section .work-footer a:hover {
+  background: #171615;
+  border-color: #171615;
+  color: #fffaf1;
+  box-shadow: 0 10px 0 #f20d25, 0 20px 32px rgba(33,30,25,.2);
+}
+@media(max-width:900px) {
+  .services-section-premium .service-image-tile { min-height: 230px; }
+}
+@media(max-width:600px) {
+  .services-section-premium .services-premium-grid { gap: 11px; }
+  .services-section-premium .service-image-tile {
+    min-height: 170px;
+    padding: 14px 12px 13px;
+    border-radius: 15px;
+    box-shadow: 4px 5px 0 #0c0b0a, 0 12px 20px rgba(20,16,12,.13);
+  }
+  .services-section-premium .service-image-tile h3 {
+    max-width: 94%;
+    font-size: clamp(15px, 4vw, 19px);
+  }
+  .services-section-premium .service-image-arrow {
+    top: 10px;
+    right: 10px;
+    width: 29px;
+    height: 29px;
+    font-size: 15px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .services-section-premium .service-image-tile,
+  .services-section-premium .service-image-tile img,
+  .services-section-premium .service-image-arrow {
+    transition: none;
+  }
+}
+
+
+/* IMAGE FIT FIX: keep uploaded 16:9 artwork fully visible in every service card */
+.services-section-premium .services-premium-grid {
+  grid-auto-rows: auto !important;
+  align-items: start;
+}
+.services-section-premium .service-image-tile {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9;
+  padding: 20px 22px !important;
+}
+.services-section-premium .service-image-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  background: #f5f1e9;
+  transform: none;
+}
+.services-section-premium .service-image-tile:hover img,
+.services-section-premium .service-image-tile:focus-visible img {
+  transform: none;
+}
+@media (max-width: 900px) {
+  .services-section-premium .services-premium-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto !important;
+  }
+  .services-section-premium .service-image-tile {
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 600px) {
+  .services-section-premium .services-premium-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto !important;
+  }
+  .services-section-premium .service-image-tile,
+  .services-section-premium .service-image-tile-5 {
+    grid-column: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9;
+    padding: 16px !important;
+  }
+  .services-section-premium .service-image-tile h3 {
+    font-size: clamp(17px, 4.5vw, 23px);
+  }
+}
+
+`}</style>
 
     </main>
   );
