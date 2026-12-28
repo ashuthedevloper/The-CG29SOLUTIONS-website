@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
     },
 
-    sitemap:
-      "https://cg29solutions1.vercel.app/sitemap.xml",
+    sitemap: "https://cg29solutions.in/sitemap.xml",
+    host: "https://cg29solutions.in",
   };
 }
